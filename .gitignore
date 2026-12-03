@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraformrc
+terraform.rc
+tfplan
+*.tfplan
+
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Otros
+.DS_Store
+node_modules/
+.claude/settings.local.json
