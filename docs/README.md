@@ -3,6 +3,7 @@
 - [Arquitectura propuesta](architecture/overview.md)
 - [ADR: decisiones de arquitectura](adr/README.md)
 - [Roadmap por fases](roadmap.md)
+- [Terraform básico (guía de aprendizaje)](aprendizaje/terraform-basico.md)
 - [Bitácora](log.md)
 
 ## Convenciones
