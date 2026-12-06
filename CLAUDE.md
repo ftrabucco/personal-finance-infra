@@ -14,6 +14,7 @@ Terraform y documentación para migrar la app de gastos a AWS. Índice: [docs/RE
 - Etiquetar todo recurso con `project=finanzas`, `env=<staging|prod>` y `managed_by=terraform`.
 - Sin secretos, IDs de cuenta, emails ni estado en el repo (el repo es público). Los secretos viven en variables de GitHub Actions o en la cuenta de AWS.
 - Credenciales: perfil SSO (`aws sso login --profile finanzas-staging`). Nunca access keys de larga duración.
+- **Modo tutor**: Fran está aprendiendo Terraform y AWS. Antes de escribir código nuevo, explicar el concepto en pocas líneas; comentar el HCL bloque por bloque; decir qué hace cada comando antes de que lo corra y qué salida esperar; avanzar en pasos chicos y verificables. Preferir nombres claros a atajos ingeniosos.
 - Cada sesión importante termina con una entrada en `docs/log.md`.
 
 ## Cuentas AWS
