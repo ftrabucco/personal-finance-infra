@@ -6,7 +6,12 @@ Una entrada por sesión de trabajo, la más reciente arriba.
 - Se registra que el bootstrap de Terraform está **aplicado** por Fran en `finanzas-staging`: el bucket del estado existe con versionado, cifrado, bloqueo de acceso público, política solo HTTPS y lifecycle (6 recursos).
 - El estado del propio bootstrap se **migró al bucket** (`bootstrap/terraform.tfstate`, con bloqueo por `use_lockfile`). `backend.tf` y `.terraform.lock.hcl` quedaron versionados en el PR #11. El estado local se borró.
 - Desde ahora, todo módulo nuevo usa el backend S3 desde el primer `init`, con su propia `key` y el bucket pasado por `-backend-config` (no se escribe en el repo porque lleva el ID de la cuenta).
-- Próximo paso de la fase 1: CI de Terraform con OIDC de GitHub (issue #4) o la alerta de presupuesto (issue #2).
+- Alertas de costo (issue #2), configuradas **a mano en la consola** de la cuenta de administración, no con Terraform:
+  - Budget mensual de 20 USD (plantilla de AWS) con una alerta nueva al 50 % de gasto real (10 USD), además de las existentes (85 % real, 100 % pronosticado y 100 % real). También existe el budget de gasto cero de 1 USD.
+  - Cost Anomaly Detection con el monitor administrado `Default-Services-Monitor` (tipo servicios de AWS) y una suscripción de resumen diario con umbral de 5 USD y 10 % por encima de lo esperado (antes: 100 USD y 40 %, que nunca se hubiera disparado).
+  - Root activó una única vez el acceso de IAM a la información de facturación; sin eso el usuario de SSO recibía "Activate IAM Access is not enabled". Root no se usa para nada más.
+  - Los emails de destino no se registran en el repo.
+- Próximo paso de la fase 1: CI de Terraform con OIDC de GitHub (issue #4). Pendiente opcional: pasar budgets y alertas a Terraform; los de la cuenta de administración necesitarían un estado propio.
 - Acceso de Claude al GitHub Project 3: no disponible desde la sesión (GraphQL y la API de proyectos de usuario están bloqueadas). Sí puede leer y editar los issues de los repos del proyecto.
 
 ## 2026-12-06
