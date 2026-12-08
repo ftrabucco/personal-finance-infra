@@ -2,6 +2,8 @@
 
 Crea, una sola vez, el bucket de S3 donde Terraform guardará su **estado** en la cuenta `finanzas-staging`. Es el primer módulo y el único que empieza con el estado en tu máquina. Contexto: [ADR 0001](../../docs/adr/0001-terraform-como-iac.md) e [issue #3](https://github.com/ftrabucco/personal-finance-infra/issues/3).
 
+> **Estado: aplicado.** El bucket existe en `finanzas-staging` y el estado de este módulo ya vive en él, en `bootstrap/terraform.tfstate`. Los pasos de abajo quedan como referencia; no hace falta repetirlos. Para trabajar con este módulo desde una máquina nueva: `terraform init -backend-config="bucket=<nombre-del-bucket>"`.
+
 Si es tu primera vez con Terraform, leé antes [docs/aprendizaje/terraform-basico.md](../../docs/aprendizaje/terraform-basico.md).
 
 ## Qué crea (6 recursos)
