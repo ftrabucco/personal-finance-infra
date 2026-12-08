@@ -11,7 +11,7 @@ Limpieza antes de tocar AWS.
 
 ## Fase 1: cimientos de AWS
 - [x] Organización, cuenta `finanzas-staging` y acceso por Identity Center ([ADR 0002](adr/0002-cuentas-y-acceso.md)).
-- [ ] Alerta del 50 % del presupuesto y Cost Anomaly Detection.
+- [x] Alerta del 50 % del presupuesto y Cost Anomaly Detection. Configuradas a mano en la consola de la cuenta de administración (pendiente opcional: pasarlas a Terraform).
 - [x] Bootstrap de Terraform: bucket de estado y bloqueo. Aplicado en `finanzas-staging` y con su propio estado migrado al bucket ([infra/bootstrap](../infra/bootstrap/README.md)).
 - [ ] CI de Terraform (`fmt`, `validate`, `plan`) y despliegue con OIDC de GitHub.
 - [ ] CloudTrail y restricción de regiones.
