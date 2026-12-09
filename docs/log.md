@@ -2,6 +2,12 @@
 
 Una entrada por sesión de trabajo, la más reciente arriba.
 
+## 2026-12-09
+- CI de Terraform lista (issue #4, [ADR 0007](adr/0007-ci-terraform-con-oidc.md) aceptado): módulo `infra/github-oidc` aplicado a mano en `finanzas-staging` (proveedor OIDC de GitHub y roles `plan` y `apply`) y workflow `terraform.yml`.
+- El plan corre en cada PR con el rol de solo lectura y se comenta en el PR. El apply se lanza a mano desde Actions y espera la aprobación de Fran en el environment `staging`. Apply de prueba sobre `bootstrap`: sin cambios, OK.
+- Aprendido: el token de GitHub de este repo trae los IDs numéricos en el claim `sub`; la primera trust policy (formato simple) fue rechazada y se corrigió. Lo no sensible (ARN, bucket) va en secrets para no filtrar el ID de cuenta en logs públicos. Un `#` en un comando pegado en zsh no es comentario.
+- Próximo paso: fase 2 (spike de base de datos, issue #6, o VPC sin NAT, issue #7). Pendiente: CloudTrail y restricción de regiones (issue #5).
+
 ## 2026-12-08
 - Se registra que el bootstrap de Terraform está **aplicado** por Fran en `finanzas-staging`: el bucket del estado existe con versionado, cifrado, bloqueo de acceso público, política solo HTTPS y lifecycle (6 recursos).
 - El estado del propio bootstrap se **migró al bucket** (`bootstrap/terraform.tfstate`, con bloqueo por `use_lockfile`). `backend.tf` y `.terraform.lock.hcl` quedaron versionados en el PR #11. El estado local se borró.

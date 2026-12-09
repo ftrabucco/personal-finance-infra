@@ -1,6 +1,6 @@
 # 0007. CI de Terraform con OIDC de GitHub y dos roles
 
-- Estado: Propuesto
+- Estado: Aceptado
 - Fecha: 2026-12-08
 
 ## Contexto
@@ -31,4 +31,7 @@ Opción 3.
 - El permiso del rol `apply` es amplio: conviene ajustarlo (menor privilegio) a medida que se sumen servicios, y en prod usar otro rol con sesión corta.
 - Si alguien con permiso de escritura en el repo cambia el workflow, podría pedir el rol de `plan`: por eso ese rol es de solo lectura y el de `apply` exige la aprobación del environment.
 - Cambiar el módulo `github-oidc` sigue siendo un `apply` manual (es el único caso).
+- El claim `sub` del token de este repo lleva los IDs numéricos del dueño y del repo (`repo:<dueño>@<id>/<repo>@<id>:…`), así que las trust policies usan ese formato. Se descubrió imprimiendo los claims del token; la forma simple es rechazada.
+- Los ARN de los roles y el nombre del bucket viven como *secrets* del repo (no variables), para que no aparezcan en los logs públicos; el ID de cuenta se tapa en los comentarios de plan.
+- El apply por CI hoy es manual (`workflow_dispatch`) y solo para stacks que no sean `github-oidc`. El disparo al mergear a `main` se suma con el primer stack de la app.
 - Evidencia que cambiaría la decisión: si se suma más gente al repo o a la cuenta, o si el `apply` desde la CI resulta más fricción que valor, se puede revisar.
