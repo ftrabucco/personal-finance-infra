@@ -1,6 +1,6 @@
 # Roadmap
 
-Fases de la migración. Cada fase se trabaja con issues en el Project "Migración finance-app a AWS". Estado al 2026-12-08.
+Fases de la migración. Cada fase se trabaja con issues en el Project "Migración finance-app a AWS". Estado al 2026-12-09.
 
 ## Fase 0: preparación (hecha)
 Limpieza antes de tocar AWS.
@@ -13,7 +13,7 @@ Limpieza antes de tocar AWS.
 - [x] Organización, cuenta `finanzas-staging` y acceso por Identity Center ([ADR 0002](adr/0002-cuentas-y-acceso.md)).
 - [x] Alerta del 50 % del presupuesto y Cost Anomaly Detection. Configuradas a mano en la consola de la cuenta de administración (pendiente opcional: pasarlas a Terraform).
 - [x] Bootstrap de Terraform: bucket de estado y bloqueo. Aplicado en `finanzas-staging` y con su propio estado migrado al bucket ([infra/bootstrap](../infra/bootstrap/README.md)).
-- [ ] CI de Terraform (`fmt`, `validate`, `plan`) y despliegue con OIDC de GitHub.
+- [x] CI de Terraform (`fmt`, `validate`, `plan`) y despliegue con OIDC de GitHub ([ADR 0007](adr/0007-ci-terraform-con-oidc.md)). El plan corre en cada PR; el apply es manual y pide aprobación en el environment `staging`.
 - [ ] CloudTrail y restricción de regiones.
 
 ## Fase 2: red y base de datos
