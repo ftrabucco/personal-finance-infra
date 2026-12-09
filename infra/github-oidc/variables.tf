@@ -23,3 +23,15 @@ variable "github_repo" {
   type        = string
   default     = "ftrabucco/personal-finance-infra"
 }
+
+variable "github_owner_id" {
+  description = "ID numérico del dueño del repo en GitHub. GitHub lo incluye en el claim sub del token (es público: gh api users/<dueño> --jq .id)."
+  type        = number
+  default     = 32945420
+}
+
+variable "github_repo_id" {
+  description = "ID numérico del repo en GitHub. También va en el claim sub (gh api repos/<dueño>/<repo> --jq .id)."
+  type        = number
+  default     = 1481529697
+}
