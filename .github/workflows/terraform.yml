@@ -61,11 +61,11 @@ jobs:
       # Cambia el token de GitHub por credenciales temporales del rol de plan (solo lectura).
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: init
-        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+        run: terraform init -input=false -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
 
       - name: fmt
         run: terraform fmt -check -recursive
@@ -86,7 +86,9 @@ jobs:
           STACK: ${{ matrix.stack }}
         with:
           script: |
-            const plan = (process.env.PLAN || 'sin salida').slice(0, 60000);
+            // Los secretos se tapan solos en los logs, pero no en un comentario: se reemplaza a mano
+            // cualquier número de 12 dígitos (ID de cuenta de AWS).
+            const plan = (process.env.PLAN || 'sin salida').slice(0, 60000).replace(/\b\d{12}\b/g, '************');
             const body = `### Terraform plan: \`${process.env.STACK}\`\n\n<details><summary>Ver plan</summary>\n\n\`\`\`\n${plan}\n\`\`\`\n\n</details>`;
             await github.rest.issues.createComment({
               ...context.repo,
@@ -113,11 +115,11 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: init
-        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+        run: terraform init -input=false -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
 
       - name: plan
         run: terraform plan -input=false -no-color -out=tfplan
