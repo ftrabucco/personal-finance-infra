@@ -32,3 +32,6 @@ Este es el único `apply` manual: la CI todavía no existe para aplicarse a sí 
 1. En GitHub, repo → Settings → Environments → crear `staging` con vos como *required reviewer*.
 2. Settings → Secrets and variables → Actions → Variables: `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` y `TF_STATE_BUCKET`.
 3. Seguimos con el workflow (`.github/workflows/terraform.yml`).
+
+## Si la trust policy cambia
+El claim `sub` del token de este repo lleva los IDs numéricos (`repo:ftrabucco@<id>/personal-finance-infra@<id>:pull_request`). Por eso hay dos variables con esos IDs. Cambiar la trust policy es un `apply` manual de este módulo (ver [ADR 0007](../../docs/adr/0007-ci-terraform-con-oidc.md)).

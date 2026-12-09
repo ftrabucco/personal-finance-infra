@@ -5,6 +5,13 @@ data "aws_caller_identity" "current" {}
 locals {
   # Mismo nombre que calcula el módulo bootstrap.
   state_bucket_arn = "arn:aws:s3:::${var.project}-tfstate-${data.aws_caller_identity.current.account_id}"
+
+  # Cómo se identifica este repo en el claim "sub" del token. GitHub incluye los IDs numéricos
+  # (inmutables) junto a los nombres: repo:<dueño>@<id>/<repo>@<id>:<contexto>.
+  # Así, si alguien recrea el repo con el mismo nombre, el ID cambia y el token deja de servir.
+  owner_name = split("/", var.github_repo)[0]
+  repo_name  = split("/", var.github_repo)[1]
+  sub_prefix = "repo:${local.owner_name}@${var.github_owner_id}/${local.repo_name}@${var.github_repo_id}"
 }
 
 # 1) Proveedor de identidad: le dice a IAM "confiá en los tokens que firma GitHub Actions".
@@ -33,7 +40,7 @@ data "aws_iam_policy_document" "trust_plan" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:pull_request"]
+      values   = ["${local.sub_prefix}:pull_request"]
     }
   }
 }
@@ -58,7 +65,7 @@ data "aws_iam_policy_document" "trust_apply" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:environment:${var.environment}"]
+      values   = ["${local.sub_prefix}:environment:${var.environment}"]
     }
   }
 }
