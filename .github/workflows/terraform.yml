@@ -1,0 +1,114 @@
+# CI de Terraform (ADR 0007, issue #4).
+# - En cada PR: fmt, validate y plan de cada stack, con el plan comentado en el PR.
+# - Apply: manual (workflow_dispatch), con aprobación en el environment "staging".
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: "Stack a aplicar (carpeta dentro de infra/)"
+        required: true
+        type: choice
+        options:
+          - bootstrap
+
+# id-token: write permite pedirle a GitHub el token OIDC. Sin esto no hay forma de asumir el rol.
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  plan:
+    name: plan (${{ matrix.stack }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Los stacks que tienen estado en el bucket. Se suma uno por cada carpeta nueva de infra/.
+        stack: [bootstrap, github-oidc]
+    defaults:
+      run:
+        working-directory: infra/${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.17"
+
+      # Cambia el token de GitHub por credenciales temporales del rol de plan (solo lectura).
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: init
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: fmt
+        run: terraform fmt -check -recursive
+
+      - name: validate
+        run: terraform validate -no-color
+
+      - name: plan
+        id: plan
+        run: terraform plan -input=false -no-color
+
+      # Publica el plan en el PR (se corta si es muy largo, por el límite de GitHub).
+      - name: Comentar el plan
+        if: always() && steps.plan.outcome != 'skipped'
+        uses: actions/github-script@v7
+        env:
+          PLAN: ${{ steps.plan.outputs.stdout }}
+          STACK: ${{ matrix.stack }}
+        with:
+          script: |
+            const plan = (process.env.PLAN || 'sin salida').slice(0, 60000);
+            const body = `### Terraform plan: \`${process.env.STACK}\`\n\n<details><summary>Ver plan</summary>\n\n\`\`\`\n${plan}\n\`\`\`\n\n</details>`;
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+  apply:
+    name: apply (${{ inputs.stack }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # El environment "staging" exige la aprobación de Fran antes de que el job arranque.
+    # Además, el rol de apply solo acepta tokens de este environment.
+    environment: staging
+    defaults:
+      run:
+        working-directory: infra/${{ inputs.stack }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.17"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: init
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: apply
+        run: terraform apply -input=false -no-color tfplan
